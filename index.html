@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spinning Music Player</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle, #2a2a35 0%, #0d0d12 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        .record-container {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.5), inset 0 0 20px rgba(0,0,0,0.8);
+            animation: spin 8s linear infinite;
+            animation-play-state: paused; 
+            border: 8px solid #111;
+            background-color: #000;
+            margin-bottom: 30px;
+            overflow: hidden; /* Ensures the image stays perfectly round */
+        }
+
+        .record-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #playBtn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #ff0055, #a855f7);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 0, 85, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #playBtn:hover { transform: scale(1.05); }
+        #playBtn:active { transform: scale(0.95); }
+
+        #status {
+            margin-top: 20px;
+            color: #ff6b6b;
+            font-weight: bold;
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        .creator-name {
+            position: absolute;
+            bottom: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="record-container" id="record">
+        <img src="Merlin_logo.jpg" alt="Merlin Logo">
+    </div>
+
+    <button id="playBtn">▶ Play Music</button>
+    
+    <div id="status"></div>
+
+    <div class="creator-name">Justine Raine M. Duran</div>
+
+    <script>
+        const record = document.getElementById('record');
+        const playBtn = document.getElementById('playBtn');
+        const statusText = document.getElementById('status');
+
+        const audio = new Audio();
+        
+        // Your song file
+        audio.src = "Fly_with_me.mp3";
+        
+        audio.loop = true;
+
+        audio.addEventListener('error', function(e) {
+            let errorMsg = "Unknown error.";
+            if (audio.error) {
+                switch(audio.error.code) {
+                    case 1: errorMsg = "Playback aborted by user."; break;
+                    case 2: errorMsg = "Network error: The browser CANNOT FIND 'Fly_with_me.mp3'. Check the file name and folder."; break;
+                    case 3: errorMsg = "Decoding error: The MP3 file is corrupted or not a valid audio format."; break;
+                    case 4: errorMsg = "Format not supported by this browser."; break;
+                }
+            }
+            statusText.innerHTML = "⚠️ " + errorMsg;
+            console.error("Audio Load Error:", audio.error);
+        });
+
+        playBtn.addEventListener('click', () => {
+            statusText.innerHTML = "Loading..."; 
+            
+            audio.play().then(() => {
+                statusText.innerHTML = ""; 
+                playBtn.style.display = 'none'; 
+                record.style.animationPlayState = 'running';
+            }).catch(error => {
+                statusText.innerHTML = "⚠️ Error: " + error.message;
+                console.error("Play Error:", error);
+            });
+        });
+    </script>
+
+</body>
+</html>
